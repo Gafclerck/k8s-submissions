@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Importance de Kubernetes</title>
+    <title>Todo App</title>
     <style>
       body {
         margin: 0;
@@ -11,26 +11,29 @@
         box-sizing: border-box;
         padding: 2rem;
         display: flex;
+        flex-direction: column;
         justify-content: center;
         align-items: center;
+        gap: 1.5rem;
         background-color: #f4f8ff;
         color: #1d4ed8;
         font-family: sans-serif;
         text-align: center;
       }
-      p {
+      h1 {
         margin: 0;
-        max-width: 800px;
         font-size: 2.2rem;
-        line-height: 1.5;
+      }
+      img {
+        max-width: min(600px, 100%);
+        height: auto;
+        border-radius: 12px;
+        box-shadow: 0 10px 25px rgba(29, 78, 216, 0.15);
       }
     </style>
   </head>
   <body>
-    <p>
-      Kubernetes est essentiel car il automatise le déploiement, la mise à
-      l'échelle et la gestion des conteneurs pour assurer la fiabilité des
-      applications.
-    </p>
+    <h1>Todo App</h1>
+    <img src="/image" alt="Todo App cached image" />
   </body>
 </html>
