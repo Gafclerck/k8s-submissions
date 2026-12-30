@@ -12,8 +12,19 @@ spec:
       labels:
         app: log-output
     spec:
+      volumes:
+        - name: shared-log
+          emptyDir: {}
       containers:
-        - name: log-output
-          image: clerck123/log-output:1.07
+        - name: log-output-writer
+          image: clerck123/log-output-writer:1.10
+          volumeMounts:
+            - name: shared-log
+              mountPath: /usr/src/app/files
+        - name: log-output-reader
+          image: clerck123/log-output-reader:1.10
           ports:
             - containerPort: 3000
+          volumeMounts:
+            - name: shared-log
+              mountPath: /usr/src/app/files
