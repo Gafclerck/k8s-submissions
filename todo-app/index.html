@@ -1,83 +1,183 @@
 <!DOCTYPE html>
 <html lang="fr">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Todo App</title>
-    <style>
-      body {
-        margin: 0;
-        min-height: 100vh;
-        box-sizing: border-box;
-        padding: 2rem;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        gap: 1.5rem;
-        background-color: #f4f8ff;
-        color: #1d4ed8;
-        font-family: sans-serif;
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Todo App</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      box-sizing: border-box;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 1.5rem;
+      background-color: #f4f8ff;
+      color: #1d4ed8;
+      font-family: sans-serif;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 2.2rem;
+    }
+
+    img {
+      max-width: min(600px, 100%);
+      height: auto;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(29, 78, 216, 0.15);
+    }
+
+    form {
+      display: flex;
+      gap: 0.5rem;
+      width: min(600px, 100%);
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 0.6rem 0.8rem;
+      font-size: 1rem;
+      border: 1px solid #93c5fd;
+      border-radius: 8px;
+    }
+
+    button {
+      padding: 0.6rem 1.2rem;
+      font-size: 1rem;
+      background-color: #1d4ed8;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    #todo-status {
+      width: min(600px, 100%);
+      margin: 0;
+      min-height: 1.25rem;
+      font-size: 0.95rem;
+      color: #475569;
+    }
+
+    #todo-status.error {
+      color: #dc2626;
+    }
+
+    ul {
+      width: min(600px, 100%);
+      margin: 0;
+      padding-left: 1.5rem;
+      text-align: left;
+      color: #1e293b;
+      font-size: 1.05rem;
+      line-height: 1.7;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Todo App</h1>
+  <img src="/image" alt="Todo App cached image" width="300" height="300" />
+  <form id="todo-form">
+    <input
+      type="text"
+      id="todo-input"
+      maxlength="140"
+      placeholder="Nouvelle tâche (max 140 caractères)..."
+      aria-label="Nouvelle tâche"
+      required
+    />
+    <button type="submit" id="todo-submit">Send</button>
+  </form>
+  <p id="todo-status" aria-live="polite"></p>
+  <ul id="todo-list"></ul>
+
+  <script>
+    const form = document.getElementById("todo-form");
+    const input = document.getElementById("todo-input");
+    const submitBtn = document.getElementById("todo-submit");
+    const statusEl = document.getElementById("todo-status");
+    const listEl = document.getElementById("todo-list");
+
+    const setStatus = (message, isError = false) => {
+      statusEl.textContent = message;
+      statusEl.classList.toggle("error", isError);
+    };
+
+    const renderTodos = (todos) => {
+      listEl.replaceChildren();
+      if (todos.length === 0) {
+        setStatus("Aucune tâche pour le moment.");
+        return;
       }
-      h1 {
-        margin: 0;
-        font-size: 2.2rem;
+
+      setStatus("");
+      for (const todo of todos) {
+        const li = document.createElement("li");
+        li.textContent = todo.text;
+        listEl.appendChild(li);
       }
-      img {
-        max-width: min(600px, 100%);
-        height: auto;
-        border-radius: 12px;
-        box-shadow: 0 10px 25px rgba(29, 78, 216, 0.15);
+    };
+
+    const loadTodos = async () => {
+      try {
+        const res = await fetch("/todos");
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const todos = await res.json();
+        renderTodos(todos);
+      } catch (err) {
+        console.error("Failed to load todos:", err);
+        setStatus("Impossible de charger les tâches.", true);
       }
-      form {
-        display: flex;
-        gap: 0.5rem;
-        width: min(600px, 100%);
+    };
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const text = input.value.trim();
+      if (!text) {
+        setStatus("La tâche ne peut pas être vide.", true);
+        return;
       }
-      input[type="text"] {
-        flex: 1;
-        padding: 0.6rem 0.8rem;
-        font-size: 1rem;
-        border: 1px solid #93c5fd;
-        border-radius: 8px;
+
+      submitBtn.disabled = true;
+      try {
+        const res = await fetch("/todos", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text }),
+        });
+
+        const payload = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(payload.error || `HTTP ${res.status}`);
+        }
+
+        input.value = "";
+        await loadTodos();
+      } catch (err) {
+        console.error("Failed to create todo:", err);
+        setStatus(`Erreur lors de l'ajout : ${err.message}`, true);
+      } finally {
+        submitBtn.disabled = false;
+        input.focus();
       }
-      button {
-        padding: 0.6rem 1.2rem;
-        font-size: 1rem;
-        background-color: #1d4ed8;
-        color: #ffffff;
-        border: none;
-        border-radius: 8px;
-        cursor: pointer;
-      }
-      ul {
-        width: min(600px, 100%);
-        margin: 0;
-        padding-left: 1.5rem;
-        text-align: left;
-        color: #1e293b;
-        font-size: 1.05rem;
-        line-height: 1.7;
-      }
-    </style>
-  </head>
-  <body>
-    <h1>Todo App</h1>
-    <img src="/image" alt="Todo App cached image" />
-    <form onsubmit="event.preventDefault()">
-      <input
-        type="text"
-        id="todo-input"
-        maxlength="140"
-        placeholder="Nouvelle tâche (max 140 caractères)..."
-        aria-label="Nouvelle tâche"
-      />
-      <button type="submit">Send</button>
-    </form>
-    <ul>
-      <li>Apprendre Kubernetes</li>
-      <li>Configurer un PersistentVolume</li>
-      <li>Déployer Todo App</li>
-    </ul>
-  </body>
+    });
+
+    loadTodos();
+  </script>
+</body>
+
 </html>
