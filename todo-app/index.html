@@ -18,7 +18,6 @@
         background-color: #f4f8ff;
         color: #1d4ed8;
         font-family: sans-serif;
-        text-align: center;
       }
       h1 {
         margin: 0;
@@ -30,10 +29,55 @@
         border-radius: 12px;
         box-shadow: 0 10px 25px rgba(29, 78, 216, 0.15);
       }
+      form {
+        display: flex;
+        gap: 0.5rem;
+        width: min(600px, 100%);
+      }
+      input[type="text"] {
+        flex: 1;
+        padding: 0.6rem 0.8rem;
+        font-size: 1rem;
+        border: 1px solid #93c5fd;
+        border-radius: 8px;
+      }
+      button {
+        padding: 0.6rem 1.2rem;
+        font-size: 1rem;
+        background-color: #1d4ed8;
+        color: #ffffff;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      ul {
+        width: min(600px, 100%);
+        margin: 0;
+        padding-left: 1.5rem;
+        text-align: left;
+        color: #1e293b;
+        font-size: 1.05rem;
+        line-height: 1.7;
+      }
     </style>
   </head>
   <body>
     <h1>Todo App</h1>
     <img src="/image" alt="Todo App cached image" />
+    <form onsubmit="event.preventDefault()">
+      <input
+        type="text"
+        id="todo-input"
+        maxlength="140"
+        placeholder="Nouvelle tâche (max 140 caractères)..."
+        aria-label="Nouvelle tâche"
+      />
+      <button type="submit">Send</button>
+    </form>
+    <ul>
+      <li>Apprendre Kubernetes</li>
+      <li>Configurer un PersistentVolume</li>
+      <li>Déployer Todo App</li>
+    </ul>
   </body>
 </html>
