@@ -14,7 +14,8 @@ spec:
     spec:
       volumes:
         - name: shared-log
-          emptyDir: {}
+          persistentVolumeClaim:
+            claimName: pingpong-pvc
       containers:
         - name: log-output-writer
           image: clerck123/log-output-writer:1.10
@@ -22,7 +23,7 @@ spec:
             - name: shared-log
               mountPath: /usr/src/app/files
         - name: log-output-reader
-          image: clerck123/log-output-reader:1.10
+          image: clerck123/log-output-reader:1.11
           ports:
             - containerPort: 3000
           volumeMounts:

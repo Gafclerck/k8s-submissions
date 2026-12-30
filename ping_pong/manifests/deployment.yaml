@@ -12,9 +12,16 @@ spec:
       labels:
         app: pingpong
     spec:
+      volumes:
+        - name: shared-storage
+          persistentVolumeClaim:
+            claimName: pingpong-pvc
       containers:
         - name: pingpong
-          image: clerck123/pingpong:1.09
+          image: clerck123/pingpong:1.11
           ports:
             - containerPort: 3000
+          volumeMounts:
+            - name: shared-storage
+              mountPath: /usr/src/app/files
 
