@@ -1,6 +1,6 @@
 const express = require("express");
-
-const app = express();
+const { initTodosTable } = require("./src/todo_repository");
+const createRouter = require("./src/routes");
 
 const requireEnv = (name) => {
   const value = process.env[name];
@@ -18,52 +18,23 @@ if (!Number.isInteger(PORT) || PORT <= 0) {
 }
 if (!Number.isInteger(MAX_TODO_LENGTH) || MAX_TODO_LENGTH <= 0) {
   throw new Error(
-    `Invalid MAX_TODO_LENGTH value: ${process.env.MAX_TODO_LENGTH}`
+    `Invalid MAX_TODO_LENGTH value: ${process.env.MAX_TODO_LENGTH}`,
   );
 }
 
+const app = express();
+
 app.use(express.json());
+app.use(createRouter({ maxTodoLength: MAX_TODO_LENGTH }));
 
-let nextId = 1;
-const todos = [];
+async function start() {
+  await initTodosTable();
+  app.listen(PORT, () => {
+    console.log(`Server started in port ${PORT}`);
+  });
+}
 
-app.get("/", (req, res) => {
-  res.status(200).send("todo-backend ok\n");
-});
-
-app.get("/todos", (req, res) => {
-  res.json(todos);
-});
-
-app.post("/todos", (req, res) => {
-  const rawText = req.body?.text;
-  if (typeof rawText !== "string") {
-    res.status(400).json({ error: "Field 'text' must be a string" });
-    return;
-  }
-
-  const text = rawText.trim();
-  if (!text) {
-    res.status(400).json({ error: "Todo text cannot be empty" });
-    return;
-  }
-
-  if (text.length > MAX_TODO_LENGTH) {
-    res
-      .status(400)
-      .json({ error: `Todo text must be at most ${MAX_TODO_LENGTH} characters` });
-    return;
-  }
-
-  const todo = {
-    id: nextId++,
-    text,
-    done: false,
-  };
-  todos.push(todo);
-  res.status(201).json(todo);
-});
-
-app.listen(PORT, () => {
-  console.log(`Server started in port ${PORT}`);
+start().catch((error) => {
+  console.error("Failed to start server:", error);
+  process.exit(1);
 });
