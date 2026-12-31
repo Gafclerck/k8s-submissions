@@ -1,19 +1,20 @@
 const express = require("express");
+const { initCounterTable } = require("./src/counter_repository");
+const routes = require("./src/routes");
 
-const app = express();
 const PORT = process.env.PORT || 3000;
-let counter = 0;
+const app = express();
 
-app.get("/pingpong", (req, res) => {
-  const current = counter;
-  counter++;
-  res.send(`pong ${current}`);
-});
+app.use(routes);
 
-app.get("/pings", (req, res) => {
-  res.json({ pings: counter });
-});
+async function start() {
+  await initCounterTable();
+  app.listen(PORT, () => {
+    console.log(`Server started in port ${PORT}`);
+  });
+}
 
-app.listen(PORT, () => {
-  console.log(`Server started in port ${PORT}`);
+start().catch((error) => {
+  console.error("Failed to start server:", error);
+  process.exit(1);
 });
