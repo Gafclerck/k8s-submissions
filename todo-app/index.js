@@ -4,10 +4,27 @@ const fsp = fs.promises;
 const path = require("path");
 
 const app = express();
-const PORT = process.env.PORT || 3000;
-const CACHE_DIR = process.env.CACHE_DIR || "/usr/src/app/files";
-const IMAGE_URL = process.env.IMAGE_URL || "https://picsum.photos/1200";
-const IMAGE_TTL_MS = Number(process.env.IMAGE_TTL_MS) || 10 * 60 * 1000;
+
+const requireEnv = (name) => {
+  const value = process.env[name];
+  if (!value || value.trim() === "") {
+    throw new Error(`Missing required environment variable: ${name}`);
+  }
+  return value.trim();
+};
+
+const PORT = Number(requireEnv("PORT"));
+const CACHE_DIR = requireEnv("CACHE_DIR");
+const IMAGE_URL = requireEnv("IMAGE_URL");
+const IMAGE_TTL_MS = Number(requireEnv("IMAGE_TTL_MS"));
+
+if (!Number.isInteger(PORT) || PORT <= 0) {
+  throw new Error(`Invalid PORT value: ${process.env.PORT}`);
+}
+if (!Number.isFinite(IMAGE_TTL_MS) || IMAGE_TTL_MS <= 0) {
+  throw new Error(`Invalid IMAGE_TTL_MS value: ${process.env.IMAGE_TTL_MS}`);
+}
+
 const IMAGE_PATH = path.resolve(CACHE_DIR, "image.jpg");
 const TEMP_IMAGE_PATH = path.resolve(CACHE_DIR, "image.jpg.tmp");
 

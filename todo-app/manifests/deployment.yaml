@@ -19,12 +19,12 @@ spec:
             claimName: todo-app-pvc
       containers:
         - name: todo-app
-          image: clerck123/todo-app:2.2
+          image: clerck123/todo-app:2.6
           ports:
             - containerPort: 3000
-          env:
-            - name: CACHE_DIR
-              value: /usr/src/app/files
+          envFrom:
+            - configMapRef:
+                name: todo-app-config
           volumeMounts:
             - name: todo-image-cache
               mountPath: /usr/src/app/files

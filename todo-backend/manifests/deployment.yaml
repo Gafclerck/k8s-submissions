@@ -15,6 +15,9 @@ spec:
     spec:
       containers:
         - name: todo-backend
-          image: clerck123/todo-backend:2.2
+          image: clerck123/todo-backend:2.6
           ports:
             - containerPort: 3000
+          envFrom:
+            - configMapRef:
+                name: todo-backend-config
